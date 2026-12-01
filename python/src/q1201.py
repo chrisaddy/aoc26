@@ -43,5 +43,50 @@
 # In this list, the three most common IDs are 76, 57, and 43. Surely, these are the IDs for the gizmos, contraptions, and apparatuses! (Multiplying these IDs together gives 186276.)
 #
 # Analyze your list of IDs. What do you get if you multiply together the three IDs which appear most often?
+
+# --- Part Two ---
+# That worked perfectly! The Elves quickly locate all the contraptions, apparatuses, and gizmos they need.
 #
-# You can also [Share] this puzzle.
+# While they're loaded onto the train, you go to help the Elves looking for the remaining three types of things they need: thingamabobs, thingamajigs, and screws. One of the Elves vaguely recalls her grandfather complaining about how he had to walk all the way across the shed every time he needed a thingamajig, thingamabob, or a screw, since there were always so few containers of each.
+#
+# This time, you'll need to identify the three least common IDs in the list. In the example list above, the three least common IDs are 45, 78, and 55; these multiply together to produce 193050.
+#
+# Analyze your list of IDs again. What do you get if you multiply together the three IDs which appear least often?
+from typing import Annotated
+import typer
+from pathlib import Path
+
+
+def analyze(data: list[int]) -> int:
+    counter = dict()
+    for id_ in data:
+        if id_ not in counter:
+            counter[id_] = 1
+        else:
+            counter[id_] += 1
+
+    sorted_ = dict(sorted(counter.items(), key=lambda item: item[1], reverse=True))
+    top_3 = {k: sorted_[k] for k in list(sorted_)[:3]}
+
+    result = 1
+    for value in top_3.keys():
+        result = value * result
+    return result
+
+
+def main(input: Path, expectation: Annotated[int, typer.Argument()] = None):
+    with open(input, "r") as f:
+        input_ = f.readlines()
+    input_ = [int(line.strip("\n")) for line in input_]
+
+    result = analyze(input_)
+
+    if expectation is not None:
+        assert result == expectation, f"{expectation=}\n{result=}"
+
+    else:
+        print(result)
+
+
+if __name__ == "__main__":
+    typer.run(main)
